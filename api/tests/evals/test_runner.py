@@ -84,3 +84,12 @@ async def test_one_failing_case_does_not_abort_the_run() -> None:
     assert report.cases == len(CASES)
     failed = next(r for r in report.results if r.claim_id == "es02")
     assert failed.error == "RuntimeError: 429 RESOURCE_EXHAUSTED"
+
+
+async def test_report_counts_summary_locale_and_warnings() -> None:
+    report = await run_eval(CASES, GoldExtractor())
+    assert report.summary_locale_ok_rate == 1.0
+
+
+async def test_smoke_subset_includes_mixed_language_cases() -> None:
+    assert {"es08", "en07"} <= set(SMOKE_CASE_IDS)

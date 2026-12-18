@@ -3,7 +3,7 @@
 import asyncio
 import statistics
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -11,10 +11,16 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from tlapia.evals.dataset import EvalCase
-from tlapia.evals.scoring import SCORED_FIELDS, FieldOutcome, score_case, score_field
+from tlapia.evals.scoring import (
+    SCORED_FIELDS,
+    FieldOutcome,
+    score_case,
+    score_field,
+    summary_matches_locale,
+)
 from tlapia.ports import ClaimExtractor, ExtractionResult
 
-SMOKE_CASE_IDS: tuple[str, ...] = ("es01", "es02", "es03", "es07", "en01", "en02", "en03", "en05")
+SMOKE_CASE_IDS: tuple[str, ...] = ("es01", "es03", "es07", "es08", "en01", "en03", "en05", "en07")
 CONCURRENCY = 4
 _EMPTY_RESULT = ExtractionResult(
     extraction=None, rejected=None, input_tokens=0, output_tokens=0, latency_ms=0, model="none"
@@ -29,6 +35,8 @@ class CaseResult(BaseModel):
     outcomes: dict[str, FieldOutcome]
     rejected: bool
     error: str | None = None
+    summary_locale_ok: bool
+    warnings: tuple[str, ...] = ()
     latency_ms: int
 
 
@@ -46,6 +54,8 @@ class EvalReport(BaseModel):
     hallucination_rate: float
     rejected: int
     errored: int
+    summary_locale_ok_rate: float
+    warnings: dict[str, int]
     input_tokens: int
     output_tokens: int
     latency_p50_ms: float
@@ -130,6 +140,11 @@ async def run_eval(
                 outcomes=outcomes,
                 rejected=result.rejected is not None,
                 error=error,
+                summary_locale_ok=summary_matches_locale(
+                    result.extraction.summary.value if result.extraction else None,
+                    case.input.locale,
+                ),
+                warnings=tuple(w.value for w in result.warnings),
                 latency_ms=result.latency_ms,
             )
         )
@@ -153,6 +168,12 @@ async def run_eval(
         ),
         rejected=sum(r.rejected is not None for r in results),
         errored=len(attempts) - len(results),
+        summary_locale_ok_rate=(
+            sum(r.summary_locale_ok for r in case_results) / len(case_results)
+            if case_results
+            else 0.0
+        ),
+        warnings=dict(Counter(w for r in case_results for w in r.warnings)),
         input_tokens=sum(r.input_tokens for r in results),
         output_tokens=sum(r.output_tokens for r in results),
         latency_p50_ms=_percentile(latencies, 50),
@@ -185,6 +206,8 @@ def to_markdown(report: EvalReport) -> str:
         f"| Hallucination rate | {report.hallucination_rate:.1%} |",
         f"| Rejected extractions | {report.rejected} |",
         f"| Errored cases | {report.errored} |",
+        f"| Summary in the claim's language | {report.summary_locale_ok_rate:.1%} |",
+        *(f"| Warning `{name}` | {count} |" for name, count in report.warnings.items()),
         f"| Tokens in / out | {report.input_tokens} / {report.output_tokens} |",
         f"| Latency p50 / p95 | {report.latency_p50_ms:.0f} / {report.latency_p95_ms:.0f} ms |",
         "",

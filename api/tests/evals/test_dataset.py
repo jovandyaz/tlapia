@@ -42,3 +42,21 @@ def test_expected_values_pass_validation() -> None:
     for case in load_cases(DATASET_V1):
         result = validate_extraction(case.expected, case.input)
         assert isinstance(result, ValidatedClaim), case.input.claim_id
+
+
+def test_each_locale_has_an_unresolvable_relative_date() -> None:
+    for locale in Locale:
+        assert any(
+            case.input.locale is locale
+            and "relative-date" in case.tags
+            and case.expected.loss_date.value is None
+            for case in load_cases(DATASET_V1)
+        ), locale
+
+
+def test_dataset_has_a_currency_differing_from_policy() -> None:
+    assert any(
+        (amount := case.expected.estimated_loss.value) is not None
+        and amount.currency != case.input.policy_currency
+        for case in load_cases(DATASET_V1)
+    )

@@ -15,16 +15,25 @@ MAX_LOSS_AGE = timedelta(days=365)
 class RejectReason(StrEnum):
     LOSS_DATE_AFTER_REPORT = "LOSS_DATE_AFTER_REPORT"
     LOSS_DATE_TOO_OLD = "LOSS_DATE_TOO_OLD"
-    CURRENCY_MISMATCH = "CURRENCY_MISMATCH"
     EMPTY_SUMMARY = "EMPTY_SUMMARY"
     SCHEMA_INVALID = "SCHEMA_INVALID"
+
+
+class ValidationWarning(StrEnum):
+    """Accepted, but the adjuster should look: the claim is not rejected."""
+
+    CURRENCY_DIFFERS_FROM_POLICY = "CURRENCY_DIFFERS_FROM_POLICY"
+    CONFIDENT_NULL = "CONFIDENT_NULL"
+
+
+MAX_NULL_CONFIDENCE = 0.5
 
 
 class ValidatedClaim(BaseModel):
     model_config = ConfigDict(frozen=True, strict=True)
 
     extraction: ClaimExtraction
-    warnings: tuple[str, ...] = ()
+    warnings: tuple[ValidationWarning, ...] = ()
 
 
 class ExtractionRejected(BaseModel):
@@ -37,6 +46,7 @@ def validate_extraction(
     extraction: ClaimExtraction, claim: ClaimInput
 ) -> ValidatedClaim | ExtractionRejected:
     reasons: list[RejectReason] = []
+    warnings: list[ValidationWarning] = []
 
     loss_date = extraction.loss_date.value
     if loss_date is not None:
@@ -47,7 +57,12 @@ def validate_extraction(
 
     amount = extraction.estimated_loss.value
     if amount is not None and amount.currency != claim.policy_currency:
-        reasons.append(RejectReason.CURRENCY_MISMATCH)
+        # A claimant may quote a repair in another currency; keep the amount for the adjuster.
+        warnings.append(ValidationWarning.CURRENCY_DIFFERS_FROM_POLICY)
+
+    fields = (getattr(extraction, name) for name in ClaimExtraction.model_fields)
+    if any(f.value is None and f.confidence > MAX_NULL_CONFIDENCE for f in fields):
+        warnings.append(ValidationWarning.CONFIDENT_NULL)
 
     summary = extraction.summary.value
     if summary is None or not summary.strip():
@@ -55,7 +70,7 @@ def validate_extraction(
 
     if reasons:
         return ExtractionRejected(reasons=tuple(reasons))
-    return ValidatedClaim(extraction=extraction)
+    return ValidatedClaim(extraction=extraction, warnings=tuple(warnings))
 
 
 def validate_model_output(output: object, claim: ClaimInput) -> ValidatedClaim | ExtractionRejected:

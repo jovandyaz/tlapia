@@ -5,7 +5,7 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict
 
 from tlapia.domain.claim import ClaimExtraction, ClaimInput
-from tlapia.domain.validation import ExtractionRejected
+from tlapia.domain.validation import ExtractionRejected, ValidationWarning
 
 
 class ExtractionResult(BaseModel):
@@ -13,6 +13,7 @@ class ExtractionResult(BaseModel):
 
     extraction: ClaimExtraction | None
     rejected: ExtractionRejected | None
+    warnings: tuple[ValidationWarning, ...] = ()
     input_tokens: int
     output_tokens: int
     latency_ms: int

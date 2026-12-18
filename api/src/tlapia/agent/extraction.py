@@ -91,6 +91,7 @@ class AdkClaimExtractor:
         return ExtractionResult(
             extraction=result.extraction if isinstance(result, ValidatedClaim) else None,
             rejected=result if isinstance(result, ExtractionRejected) else None,
+            warnings=result.warnings if isinstance(result, ValidatedClaim) else (),
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             latency_ms=latency_ms,

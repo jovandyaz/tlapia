@@ -1,6 +1,6 @@
 from tests.factories import make_extraction
-from tlapia.domain.claim import TextField
-from tlapia.evals.scoring import FieldOutcome, score_case
+from tlapia.domain.claim import Locale, TextField
+from tlapia.evals.scoring import FieldOutcome, score_case, summary_matches_locale
 
 
 def test_hallucinated_policy_number_scored_as_hallucination() -> None:
@@ -34,3 +34,17 @@ def test_accent_and_case_insensitive_text_match() -> None:
 
 def test_summary_is_not_exact_scored() -> None:
     assert "summary" not in score_case(make_extraction(), make_extraction())
+
+
+def test_spanish_summary_matches_es_mx() -> None:
+    assert summary_matches_locale("Choque por alcance en la avenida.", Locale.ES_MX)
+    assert not summary_matches_locale("The car was hit from behind.", Locale.ES_MX)
+
+
+def test_english_summary_matches_en() -> None:
+    assert summary_matches_locale("A broken hose flooded the laundry room.", Locale.EN)
+    assert not summary_matches_locale("Se rompió la manguera de la lavadora.", Locale.EN)
+
+
+def test_missing_summary_does_not_match() -> None:
+    assert not summary_matches_locale(None, Locale.EN)

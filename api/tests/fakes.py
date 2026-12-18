@@ -13,7 +13,7 @@ class FakeLlm(BaseLlm):
 
     async def generate_content_async(
         self, llm_request: LlmRequest, stream: bool = False
-    ) -> AsyncGenerator[LlmResponse, None]:
+    ) -> AsyncGenerator[LlmResponse]:
         yield LlmResponse(
             content=types.Content(role="model", parts=[types.Part(text=self.payload)]),
             usage_metadata=types.GenerateContentResponseUsageMetadata(

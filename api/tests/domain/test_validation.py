@@ -16,6 +16,7 @@ from tlapia.domain.validation import (
     ExtractionRejected,
     RejectReason,
     ValidatedClaim,
+    ValidationWarning,
     parse_amount,
     validate_extraction,
 )
@@ -54,9 +55,29 @@ def test_loss_date_older_than_a_year_rejected() -> None:
     assert RejectReason.LOSS_DATE_TOO_OLD in reasons(result)
 
 
-def test_currency_must_match_policy_currency() -> None:
+def test_currency_differing_from_policy_is_a_warning() -> None:
     result = validate_extraction(make_extraction(), claim(Currency.USD))
-    assert RejectReason.CURRENCY_MISMATCH in reasons(result)
+    assert isinstance(result, ValidatedClaim)
+    assert result.warnings == (ValidationWarning.CURRENCY_DIFFERS_FROM_POLICY,)
+    assert result.extraction.estimated_loss == make_extraction().estimated_loss
+
+
+def test_confident_null_is_a_warning() -> None:
+    extraction = make_extraction().model_copy(
+        update={"loss_date": DateField(value=None, confidence=0.9)}
+    )
+    result = validate_extraction(extraction, claim())
+    assert isinstance(result, ValidatedClaim)
+    assert ValidationWarning.CONFIDENT_NULL in result.warnings
+
+
+def test_low_confidence_null_has_no_warning() -> None:
+    extraction = make_extraction().model_copy(
+        update={"loss_date": DateField(value=None, confidence=0.3)}
+    )
+    result = validate_extraction(extraction, claim())
+    assert isinstance(result, ValidatedClaim)
+    assert result.warnings == ()
 
 
 def test_empty_summary_rejected() -> None:
