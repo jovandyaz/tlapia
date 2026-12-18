@@ -29,7 +29,7 @@ def test_dataset_balance() -> None:
 
 
 def test_required_tags_present() -> None:
-    tags: set[str] = set().union(*(case.tags for case in load_cases(DATASET_V1)))
+    tags = {tag for case in load_cases(DATASET_V1) for tag in case.tags}
     assert tags >= REQUIRED_TAGS
 
 
