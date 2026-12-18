@@ -17,4 +17,5 @@ AI claims intake (FNOL) and triage on Google Cloud for the Mexico/LatAm insuranc
 ## Commands (run from `api/`)
 - `uv sync`: install.
 - `uv run ruff check && uv run ruff format --check && uv run pyright && uv run pytest`: the CI gate (offline; `live` tests excluded).
-- `uv run pytest -m live`: calls Vertex AI (costs money, needs `gcloud auth application-default login`).
+- `uv run pytest -m live`: calls Vertex AI (costs money, needs `gcloud auth application-default login` and `../.env` from `.env.example`).
+- `uv run tlapia-eval --model gemini-3.5-flash-lite [--subset smoke]`: live eval; writes `evals/results/` and its numbers go to `EVALS.md` with command, commit and date.

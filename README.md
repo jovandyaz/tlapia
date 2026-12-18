@@ -2,7 +2,7 @@
 
 AI-assisted first notice of loss (FNOL) and claims triage for insurers in Mexico and Latin America, built on Google Cloud (ADK, Gemini on Vertex AI, Sensitive Data Protection, Cloud Run).
 
-> **Status:** early development. Not in production, no customers. All claims, policies and people in this repo are **synthetic**.
+> **Status:** early development (M1: bilingual claim extraction with evals, see [EVALS.md](EVALS.md)). Not in production, no customers. All claims, policies and people in this repo are **synthetic**.
 
 ## What it does (planned)
 A policyholder reports a loss with text, photos and documents. Tlapia:
