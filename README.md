@@ -14,6 +14,10 @@ A policyholder reports a loss with text, photos and documents. Tlapia:
 
 It only recommends. A human adjuster confirms every decision, and Tlapia never pays or approves a claim by itself.
 
+## Repository
+- `api/`: Python service (ADK workflow, domain, evals).
+- `docs/adr/`: architecture decisions. `docs/plans/`: milestone plans.
+
 ## The name
 *Tlapia* is Nahuatl for "the one who guards something" (Alonso de Molina, *Vocabulario en lengua castellana y mexicana*, 1571; normalized spelling *tlapiya*, "to care for, to watch over", per the UNAM *Gran Diccionario Náhuatl*).
 
