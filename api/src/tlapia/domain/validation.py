@@ -1,0 +1,86 @@
+"""Business rules applied to every model extraction. Code decides; the model only reads."""
+
+import re
+from datetime import timedelta
+from decimal import Decimal
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict
+
+from tlapia.domain.claim import ClaimExtraction, ClaimInput
+
+MAX_LOSS_AGE = timedelta(days=365)
+
+
+class RejectReason(StrEnum):
+    LOSS_DATE_AFTER_REPORT = "LOSS_DATE_AFTER_REPORT"
+    LOSS_DATE_TOO_OLD = "LOSS_DATE_TOO_OLD"
+    CURRENCY_MISMATCH = "CURRENCY_MISMATCH"
+    EMPTY_SUMMARY = "EMPTY_SUMMARY"
+
+
+class ValidatedClaim(BaseModel):
+    model_config = ConfigDict(frozen=True, strict=True)
+
+    extraction: ClaimExtraction
+    warnings: tuple[str, ...] = ()
+
+
+class ExtractionRejected(BaseModel):
+    model_config = ConfigDict(frozen=True, strict=True)
+
+    reasons: tuple[RejectReason, ...]
+
+
+def validate_extraction(
+    extraction: ClaimExtraction, claim: ClaimInput
+) -> ValidatedClaim | ExtractionRejected:
+    reasons: list[RejectReason] = []
+
+    loss_date = extraction.loss_date.value
+    if loss_date is not None:
+        if loss_date > claim.report_date:
+            reasons.append(RejectReason.LOSS_DATE_AFTER_REPORT)
+        elif claim.report_date - loss_date > MAX_LOSS_AGE:
+            reasons.append(RejectReason.LOSS_DATE_TOO_OLD)
+
+    amount = extraction.estimated_loss.value
+    if amount is not None and amount.currency != claim.policy_currency:
+        reasons.append(RejectReason.CURRENCY_MISMATCH)
+
+    summary = extraction.summary.value
+    if summary is None or not summary.strip():
+        reasons.append(RejectReason.EMPTY_SUMMARY)
+
+    if reasons:
+        return ExtractionRejected(reasons=tuple(reasons))
+    return ValidatedClaim(extraction=extraction)
+
+
+_AMOUNT = re.compile(r"(\d[\d.,]*)\s*(k|mil)?\b", re.IGNORECASE)
+
+
+def _to_decimal(number: str) -> Decimal:
+    """Resolve `,` and `.` as thousands or decimal separators."""
+    if "," in number and "." in number:
+        decimal_sep = "," if number.rfind(",") > number.rfind(".") else "."
+        thousands_sep = "." if decimal_sep == "," else ","
+        return Decimal(number.replace(thousands_sep, "").replace(decimal_sep, "."))
+    for sep in (",", "."):
+        if sep in number:
+            groups = number.split(sep)
+            if all(len(group) == 3 for group in groups[1:]):
+                return Decimal(number.replace(sep, ""))
+            return Decimal(number.replace(sep, "."))
+    return Decimal(number)
+
+
+def parse_amount(text: str) -> int | None:
+    """Parse a digit-based amount into minor units. Number words are the model's job."""
+    match = _AMOUNT.search(text)
+    if match is None:
+        return None
+    value = _to_decimal(match.group(1).rstrip(".,"))
+    if match.group(2) is not None:
+        value *= 1000
+    return int((value * 100).to_integral_value())
