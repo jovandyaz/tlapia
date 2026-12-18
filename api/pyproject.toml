@@ -1,0 +1,46 @@
+[project]
+name = "tlapia"
+version = "0.1.0"
+description = "AI first notice of loss and claims triage on Google Cloud"
+requires-python = ">=3.13,<3.14"
+license = "MIT"
+dependencies = [
+    "google-adk>=2.17,<3",
+    "pydantic>=2",
+]
+
+[project.scripts]
+tlapia-eval = "tlapia.evals.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: calls Vertex AI (costs money, needs ADC)"]
+addopts = "-m 'not live'"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
