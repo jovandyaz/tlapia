@@ -93,3 +93,9 @@ async def test_report_counts_summary_locale_and_warnings() -> None:
 
 async def test_smoke_subset_includes_mixed_language_cases() -> None:
     assert {"es08", "en07"} <= set(SMOKE_CASE_IDS)
+
+
+async def test_errored_cases_do_not_count_against_model_accuracy() -> None:
+    report = await run_eval(CASES, FlakyExtractor())
+    assert report.overall_accuracy == 1.0
+    assert report.summary_locale_ok_rate == 1.0

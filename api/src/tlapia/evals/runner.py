@@ -124,7 +124,8 @@ async def run_eval(
         result = attempt if isinstance(attempt, ExtractionResult) else _EMPTY_RESULT
         outcomes = _outcomes(case, result)
         locale = case.input.locale.value
-        for field, outcome in outcomes.items():
+        # An errored case measured the infrastructure, not the model: keep it out of the scores.
+        for field, outcome in outcomes.items() if error is None else ():
             by_field[field].append(outcome)
             by_locale[locale].append(outcome)
             if getattr(case.expected, field).value is None:
@@ -169,8 +170,8 @@ async def run_eval(
         rejected=sum(r.rejected is not None for r in results),
         errored=len(attempts) - len(results),
         summary_locale_ok_rate=(
-            sum(r.summary_locale_ok for r in case_results) / len(case_results)
-            if case_results
+            sum(r.summary_locale_ok for r in scored) / len(scored)
+            if (scored := [r for r in case_results if r.error is None])
             else 0.0
         ),
         warnings=dict(Counter(w for r in case_results for w in r.warnings)),
