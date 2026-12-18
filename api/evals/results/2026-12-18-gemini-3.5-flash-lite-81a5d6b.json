@@ -1,0 +1,560 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "git_sha": "81a5d6b",
+  "run_date": "2026-12-18",
+  "subset": null,
+  "cases": 26,
+  "overall_accuracy": 0.9358974358974359,
+  "field_accuracy": {
+    "policy_number": 1.0,
+    "loss_date": 1.0,
+    "loss_type": 1.0,
+    "city": 0.9615384615384616,
+    "state": 0.9615384615384616,
+    "estimated_loss": 1.0,
+    "injuries": 0.7692307692307693,
+    "police_report": 0.9615384615384616,
+    "third_party_involved": 0.7692307692307693
+  },
+  "per_locale_accuracy": {
+    "es-MX": 0.9145299145299145,
+    "en": 0.9572649572649573
+  },
+  "hallucination_rate": 0.17142857142857143,
+  "rejected": 0,
+  "errored": 0,
+  "summary_locale_ok_rate": 1.0,
+  "warnings": {
+    "CURRENCY_DIFFERS_FROM_POLICY": 1
+  },
+  "input_tokens": 38597,
+  "output_tokens": 7407,
+  "latency_p50_ms": 2245.0,
+  "latency_p95_ms": 2788.5,
+  "mean_confidence_correct": 0.7922374429223744,
+  "mean_confidence_wrong": 0.8533333333333334,
+  "results": [
+    {
+      "claim_id": "es01",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2815
+    },
+    {
+      "claim_id": "es02",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2709
+    },
+    {
+      "claim_id": "es03",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "WRONG",
+        "state": "WRONG",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2644
+    },
+    {
+      "claim_id": "es04",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2668
+    },
+    {
+      "claim_id": "es05",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "HALLUCINATION",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2570
+    },
+    {
+      "claim_id": "es06",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2250
+    },
+    {
+      "claim_id": "es07",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2304
+    },
+    {
+      "claim_id": "es08",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2240
+    },
+    {
+      "claim_id": "es09",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2238
+    },
+    {
+      "claim_id": "es10",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "HALLUCINATION",
+        "police_report": "HALLUCINATION",
+        "third_party_involved": "WRONG"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2344
+    },
+    {
+      "claim_id": "es11",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "HALLUCINATION"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2477
+    },
+    {
+      "claim_id": "es12",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "HALLUCINATION",
+        "police_report": "CORRECT",
+        "third_party_involved": "HALLUCINATION"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2317
+    },
+    {
+      "claim_id": "en01",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2182
+    },
+    {
+      "claim_id": "en02",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2068
+    },
+    {
+      "claim_id": "en03",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2126
+    },
+    {
+      "claim_id": "en04",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "HALLUCINATION",
+        "police_report": "CORRECT",
+        "third_party_involved": "HALLUCINATION"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2105
+    },
+    {
+      "claim_id": "en05",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2398
+    },
+    {
+      "claim_id": "en06",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "HALLUCINATION"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2376
+    },
+    {
+      "claim_id": "en07",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "HALLUCINATION"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2100
+    },
+    {
+      "claim_id": "en08",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "HALLUCINATION",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 3447
+    },
+    {
+      "claim_id": "en09",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2220
+    },
+    {
+      "claim_id": "en10",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2095
+    },
+    {
+      "claim_id": "en11",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2183
+    },
+    {
+      "claim_id": "en12",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2103
+    },
+    {
+      "claim_id": "es13",
+      "locale": "es-MX",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "HALLUCINATION",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [
+        "CURRENCY_DIFFERS_FROM_POLICY"
+      ],
+      "latency_ms": 2151
+    },
+    {
+      "claim_id": "en13",
+      "locale": "en",
+      "outcomes": {
+        "policy_number": "CORRECT",
+        "loss_date": "CORRECT",
+        "loss_type": "CORRECT",
+        "city": "CORRECT",
+        "state": "CORRECT",
+        "estimated_loss": "CORRECT",
+        "injuries": "CORRECT",
+        "police_report": "CORRECT",
+        "third_party_involved": "CORRECT"
+      },
+      "rejected": false,
+      "error": null,
+      "summary_locale_ok": true,
+      "warnings": [],
+      "latency_ms": 2212
+    }
+  ]
+}
