@@ -1,13 +1,6 @@
 from datetime import date
 
 import pytest
-from tlapia.domain.validation import (
-    ExtractionRejected,
-    RejectReason,
-    ValidatedClaim,
-    parse_amount,
-    validate_extraction,
-)
 
 from tests.factories import make_extraction
 from tlapia.domain.claim import (
@@ -18,6 +11,13 @@ from tlapia.domain.claim import (
     Locale,
     MoneyField,
     TextField,
+)
+from tlapia.domain.validation import (
+    ExtractionRejected,
+    RejectReason,
+    ValidatedClaim,
+    parse_amount,
+    validate_extraction,
 )
 
 REPORT_DATE = date(2026, 12, 10)
@@ -92,3 +92,17 @@ def test_unknown_amount_is_not_a_currency_mismatch() -> None:
 )
 def test_parse_amount(text: str, expected: int | None) -> None:
     assert parse_amount(text) == expected
+
+
+def test_schema_invalid_model_output_is_rejected() -> None:
+    from tlapia.domain.validation import validate_model_output
+
+    result = validate_model_output({"policy_number": {"value": "x", "confidence": 2.0}}, claim())
+    assert reasons(result) == (RejectReason.SCHEMA_INVALID,)
+
+
+def test_valid_model_output_is_validated() -> None:
+    from tlapia.domain.validation import validate_model_output
+
+    output = make_extraction().model_dump()
+    assert isinstance(validate_model_output(output, claim()), ValidatedClaim)

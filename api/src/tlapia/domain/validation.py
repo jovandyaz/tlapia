@@ -5,7 +5,7 @@ from datetime import timedelta
 from decimal import Decimal
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from tlapia.domain.claim import ClaimExtraction, ClaimInput
 
@@ -17,6 +17,7 @@ class RejectReason(StrEnum):
     LOSS_DATE_TOO_OLD = "LOSS_DATE_TOO_OLD"
     CURRENCY_MISMATCH = "CURRENCY_MISMATCH"
     EMPTY_SUMMARY = "EMPTY_SUMMARY"
+    SCHEMA_INVALID = "SCHEMA_INVALID"
 
 
 class ValidatedClaim(BaseModel):
@@ -55,6 +56,15 @@ def validate_extraction(
     if reasons:
         return ExtractionRejected(reasons=tuple(reasons))
     return ValidatedClaim(extraction=extraction)
+
+
+def validate_model_output(output: object, claim: ClaimInput) -> ValidatedClaim | ExtractionRejected:
+    """Parse raw model output, then apply the business rules."""
+    try:
+        extraction = ClaimExtraction.model_validate(output)
+    except ValidationError:
+        return ExtractionRejected(reasons=(RejectReason.SCHEMA_INVALID,))
+    return validate_extraction(extraction, claim)
 
 
 _AMOUNT = re.compile(r"(\d[\d.,]*)\s*(k|mil)?\b", re.IGNORECASE)

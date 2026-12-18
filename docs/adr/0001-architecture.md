@@ -15,7 +15,7 @@ The design follows Google's reference architecture [Single-agent AI system using
 ## Decision
 1. **One Cloud Run service** (scale to zero, max one instance) hosts the API, the UI's static build and the workflow.
 2. **The workflow is a deterministic ADK 2.x graph, not an agent choosing tools.** The steps are de-identify → extract → validate → check coverage → risk signals → route. Google's [design-pattern guide](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) recommends non-agentic solutions for predictable workloads. The LLM reads unstructured input (extraction, coverage reading). Validation, risk rules and routing are code.
-3. **Gemini on Vertex AI with structured output** (Pydantic `output_schema`). The default model is `gemini-3.5-flash-lite`, and the model id is pinned rather than `*-latest`.
+3. **Gemini on Vertex AI with structured output** (Pydantic `output_schema`). The default model is `gemini-3.5-flash-lite`, and the model id is pinned rather than `*-latest`. Verified on 2026-12-18 that it is served from the `global` endpoint; `us-central1` returned 404.
 4. **PII takes three paths.**
    - Structured identifiers come from form fields and never go to the model.
    - Free text is de-identified with Sensitive Data Protection, using custom infoTypes for RFC, INE and policy numbers; only `MEXICO_CURP_NUMBER` and `MEXICO_PASSPORT` are built in.
