@@ -67,3 +67,20 @@ async def test_report_includes_model_sha_and_date(tmp_path: Path) -> None:
     path = write_report(report, tmp_path)
     assert path.name.startswith(f"{report.run_date.isoformat()}-fake-gold-{report.git_sha}")
     assert path.read_text(encoding="utf-8").startswith("{")
+
+
+class FlakyExtractor:
+    """Fails on one case, like a transient Vertex error."""
+
+    async def extract(self, claim: ClaimInput) -> ExtractionResult:
+        if claim.claim_id == "es02":
+            raise RuntimeError("429 RESOURCE_EXHAUSTED")
+        return await GoldExtractor().extract(claim)
+
+
+async def test_one_failing_case_does_not_abort_the_run() -> None:
+    report = await run_eval(CASES, FlakyExtractor())
+    assert report.errored == 1
+    assert report.cases == len(CASES)
+    failed = next(r for r in report.results if r.claim_id == "es02")
+    assert failed.error == "RuntimeError: 429 RESOURCE_EXHAUSTED"

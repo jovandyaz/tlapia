@@ -16,6 +16,9 @@ from tlapia.ports import ClaimExtractor, ExtractionResult
 
 SMOKE_CASE_IDS: tuple[str, ...] = ("es01", "es02", "es03", "es07", "en01", "en02", "en03", "en05")
 CONCURRENCY = 4
+_EMPTY_RESULT = ExtractionResult(
+    extraction=None, rejected=None, input_tokens=0, output_tokens=0, latency_ms=0, model="none"
+)
 
 
 class CaseResult(BaseModel):
@@ -25,6 +28,7 @@ class CaseResult(BaseModel):
     locale: str
     outcomes: dict[str, FieldOutcome]
     rejected: bool
+    error: str | None = None
     latency_ms: int
 
 
@@ -41,6 +45,7 @@ class EvalReport(BaseModel):
     per_locale_accuracy: dict[str, float]
     hallucination_rate: float
     rejected: int
+    errored: int
     input_tokens: int
     output_tokens: int
     latency_p50_ms: float
@@ -86,11 +91,16 @@ async def run_eval(
     selected = [c for c in cases if subset != "smoke" or c.input.claim_id in SMOKE_CASE_IDS]
     semaphore = asyncio.Semaphore(CONCURRENCY)
 
-    async def run_one(case: EvalCase) -> ExtractionResult:
+    async def run_one(case: EvalCase) -> ExtractionResult | str:
+        """One failing case (quota, network, adapter bug) must not discard the paid run."""
         async with semaphore:
-            return await extractor.extract(case.input)
+            try:
+                return await extractor.extract(case.input)
+            except Exception as exc:
+                return f"{type(exc).__name__}: {exc}"
 
-    results = await asyncio.gather(*(run_one(case) for case in selected))
+    attempts = await asyncio.gather(*(run_one(case) for case in selected))
+    results = [a for a in attempts if isinstance(a, ExtractionResult)]
 
     case_results: list[CaseResult] = []
     by_field: dict[str, list[FieldOutcome]] = defaultdict(list)
@@ -99,7 +109,9 @@ async def run_eval(
     confidence_correct: list[float] = []
     confidence_wrong: list[float] = []
 
-    for case, result in zip(selected, results, strict=True):
+    for case, attempt in zip(selected, attempts, strict=True):
+        error = attempt if isinstance(attempt, str) else None
+        result = attempt if isinstance(attempt, ExtractionResult) else _EMPTY_RESULT
         outcomes = _outcomes(case, result)
         locale = case.input.locale.value
         for field, outcome in outcomes.items():
@@ -117,6 +129,7 @@ async def run_eval(
                 locale=locale,
                 outcomes=outcomes,
                 rejected=result.rejected is not None,
+                error=error,
                 latency_ms=result.latency_ms,
             )
         )
@@ -139,6 +152,7 @@ async def run_eval(
             else 0.0
         ),
         rejected=sum(r.rejected is not None for r in results),
+        errored=len(attempts) - len(results),
         input_tokens=sum(r.input_tokens for r in results),
         output_tokens=sum(r.output_tokens for r in results),
         latency_p50_ms=_percentile(latencies, 50),
@@ -170,6 +184,7 @@ def to_markdown(report: EvalReport) -> str:
         *(f"| Accuracy `{loc}` | {acc:.1%} |" for loc, acc in report.per_locale_accuracy.items()),
         f"| Hallucination rate | {report.hallucination_rate:.1%} |",
         f"| Rejected extractions | {report.rejected} |",
+        f"| Errored cases | {report.errored} |",
         f"| Tokens in / out | {report.input_tokens} / {report.output_tokens} |",
         f"| Latency p50 / p95 | {report.latency_p50_ms:.0f} / {report.latency_p95_ms:.0f} ms |",
         "",
